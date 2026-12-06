@@ -1,0 +1,12 @@
+initialize   HTTP 200  server therundown-data 0.4.0  endpoint https://mcp.therundown.io/mcp
+tools/list   HTTP 200  80 tools advertised by the live server
+  first five: list_sports, list_affiliates, list_markets, list_events, get_main_lines
+tools/call   HTTP 200  list_affiliates -> 26 books
+  source_url   https://therundown.io/api/v2/affiliates
+  retrieved_at 2026-12-06T16:09:23.894Z
+   23  Fanduel
+   36  BetRivers
+   35  Caesars Sportsbook
+   34  Heritage Sports
+   33  Bet105
+  ... 21 more

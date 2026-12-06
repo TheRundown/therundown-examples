@@ -1,0 +1,41 @@
+Phoenix @ Houston   event 89ed9a8c8b9208d29c0174425597583b
+books quoting this event: 26   X-Bookmakers: not sent
+
+Moneyline
+  Houston Rockets  (26 books)
+    Polymarket           -365  <- best
+    Matchbook            -370
+    ProphetX             -380
+    Novig                -388
+    Polymarket US        -400
+    ... 21 more books (use --top 0 for all)
+  Phoenix Suns  (26 books)
+    Polymarket US        +376  <- best
+    Matchbook            +370
+    Novig                +365
+    ProphetX             +365
+    Polymarket           +365
+    ... 21 more books (use --top 0 for all)
+
+Spread
+  Phoenix Suns +10  (4 books)
+    Circa Sports         -110  <- best
+    Lowvig               -111
+    BetOnline            -115
+    Sportsbetting        -115
+  Phoenix Suns +9.5  (21 books)
+    Novig                +106  <- best
+    ProphetX             +101
+    Polymarket US        -100
+    Polymarket           -100
+    Bet105               -101
+    ... 16 more books (use --top 0 for all)
+  Houston Rockets -10  (4 books)
+    Lowvig               -101  <- best
+    BetOnline            -105
+    Sportsbetting        -105
+    Circa Sports         -110
+  Houston Rockets -9.5  (21 books)
+    Polymarket US        -104  <- best
+    ProphetX             -105
+... (trimmed)

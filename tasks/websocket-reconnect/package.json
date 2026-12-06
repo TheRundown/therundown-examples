@@ -1,0 +1,9 @@
+{
+  "name": "websocket-reconnect",
+  "private": true,
+  "description": "Bounded WebSocket reader with reconnect, backoff and jitter (TypeScript, Node 18)",
+  "scripts": { "start": "tsx ws-reconnect.ts" },
+  "engines": { "node": ">=18" },
+  "dependencies": { "ws": "^8.18.0" },
+  "devDependencies": { "tsx": "^4.19.0", "@types/ws": "^8.5.0" }
+}
