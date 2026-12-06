@@ -1,0 +1,8 @@
+{
+  "name": "odds-screen-node",
+  "private": true,
+  "description": "Terminal odds screen for the TheRundown sports data API (TypeScript, Node 18)",
+  "scripts": { "start": "tsx odds-screen.ts" },
+  "engines": { "node": ">=18" },
+  "devDependencies": { "tsx": "^4.19.0" }
+}

@@ -1,8 +1,8 @@
-# TheRundown — code examples
+# TheRundown code examples
 
-Examples for the [TheRundown sports odds and data API](https://therundown.io/api) in Python, Node.js, Go, and cURL.
+Examples and tutorials for the [TheRundown sports data API](https://therundown.io/api) in Python, TypeScript and JavaScript on Node.js, Go, Rust, and cURL. Full documentation: [docs.therundown.io](https://docs.therundown.io).
 
-[Get started](https://therundown.io/docs/quickstart). The free plan includes 20,000 points/day and 200,000/month, with no credit card required.
+[Get started](https://therundown.io/docs/quickstart). The Free plan includes 20,000 data points per UTC day and 200,000 per UTC month, with no credit card required.
 
 ```
 GET https://therundown.io/api/v2/sports/{sport_id}/events/{YYYY-MM-DD}
@@ -25,6 +25,33 @@ Use a UTC calendar date for `{YYYY-MM-DD}`. This bounded request selects three b
 | [`curl/`](./curl)     | `fetch-events.sh`, `delta.sh`, `historical.sh`             |
 
 Every example reads the key from the `RUNDOWN_KEY` environment variable.
+
+## Tasks
+
+One folder per task, each with its own README (including the plan it needs) and runnable files.
+
+| Task | Languages |
+| --- | --- |
+| [First request](./tasks/first-request) | Python, TypeScript, Go, Rust, cURL |
+| [Read the response headers](./tasks/response-headers) (`X-Datapoints`, `X-Data-Delay-Seconds`) | Python, TypeScript, Go, Rust |
+| [Handle a 429](./tasks/handle-429) | Python |
+| [Poll with deltas](./tasks/poll-with-deltas) | Python |
+| [Line shopping: best price across books](./tasks/line-shopping) | Python, TypeScript |
+| [Line movement and closing lines](./tasks/line-movement-and-closing) | Python |
+| [Stream over WebSocket with reconnect](./tasks/websocket-reconnect) | Python, TypeScript |
+
+## Tutorials
+
+| Tutorial | What you build |
+| --- | --- |
+| [Build an odds screen in Python](./tutorials/odds-screen-python) | A terminal odds board for one sport and date |
+| [Build an odds screen in TypeScript (Node.js)](./tutorials/odds-screen-node) | The same board on Node.js |
+| [Line shopping across books](./tutorials/line-shopping-25-books) | Every book's price per side for one event, with the best marked |
+| [A WebSocket odds reader with reconnect](./tutorials/websocket-reader-reconnect) | Backoff, jitter, and resync from a REST snapshot |
+| [An odds API workflow for AI agents with the MCP server](./tutorials/mcp-agent-workflow) | Connect an AI client to the hosted Data MCP |
+
+Copy [`.env.example`](./.env.example) to `.env` for local runs; `.env` is ignored by git. TypeScript files run with `npx tsx <file>`, Go programs with `go run .`, and Rust crates with `cargo run` from their folders.
+
 
 ```bash
 export RUNDOWN_KEY='<your API key>'
@@ -118,4 +145,4 @@ The checked-in event fixture is a projection of an Oct29 Product response; tests
 
 ## License
 
-MIT — see [LICENSE](./LICENSE). Use these snippets in your projects freely.
+MIT. See [LICENSE](./LICENSE). Use these snippets in your projects freely.

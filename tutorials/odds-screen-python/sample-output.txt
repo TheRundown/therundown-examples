@@ -1,0 +1,26 @@
+--- refresh 1/2 at 16:09:11 UTC  sport 4  2026-12-06 ---
+Phoenix @ Houston  [2026-12-06T20:30:00Z  STATUS_SCHEDULED]
+  Book        ML away  ML home  Spread away  Spread home  Over         Under      
+  Draftkings  +341     -438     +9.5 -105    -9.5 -115    o220.5 -110  u220.5 -110
+  BetMGM      +350     -450     +9.5 -105    -9.5 -115    o220.5 -120  u220.5 -108
+  Fanduel     +350     -450     +9.5 -106    -9.5 -114    o220.5 -115  u220.5 -105
+
+Milwaukee @ Utah  [2026-12-06T22:00:00Z  STATUS_SCHEDULED]
+  Book        ML away  ML home  Spread away  Spread home  Over         Under      
+  Draftkings  +124     -148     +3.5 -115    -3.5 -105    o231.5 -107  u231.5 -113
+  BetMGM      +125     -145     +3.5 -118    -3.5 -102    o229.5 -120  u229.5 -108
+  Fanduel     +126     -148     +3.5 -118    -3.5 -104    o230.5 -110  u230.5 -110
+
+--- refresh 2/2 at 16:09:16 UTC  sport 4  2026-12-06 ---
+Phoenix @ Houston  [2026-12-06T20:30:00Z  STATUS_SCHEDULED]
+  Book        ML away  ML home  Spread away  Spread home  Over         Under      
+  Draftkings  +341     -438     +9.5 -105    -9.5 -115    o220.5 -110  u220.5 -110
+  BetMGM      +350     -450     +9.5 -105    -9.5 -115    o220.5 -120  u220.5 -108
+  Fanduel     +350     -450     +9.5 -106    -9.5 -114    o220.5 -115  u220.5 -105
+
+Milwaukee @ Utah  [2026-12-06T22:00:00Z  STATUS_SCHEDULED]
+  Book        ML away  ML home  Spread away  Spread home  Over         Under      
+  Draftkings  +124     -148     +3.5 -115    -3.5 -105    o231.5 -107  u231.5 -113
+  BetMGM      +125     -145     +3.5 -118    -3.5 -102    o229.5 -120  u229.5 -108
+  Fanduel     +126     -148     +3.5 -118    -3.5 -104    o230.5 -110  u230.5 -110
+
