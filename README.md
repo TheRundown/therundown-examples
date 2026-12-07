@@ -49,6 +49,7 @@ One folder per task, each with its own README (including the plan it needs) and 
 | [Line shopping across books](./tutorials/line-shopping-25-books) | Every book's price per side for one event, with the best marked |
 | [A WebSocket odds reader with reconnect](./tutorials/websocket-reader-reconnect) | Backoff, jitter, and resync from a REST snapshot |
 | [An odds API workflow for AI agents with the MCP server](./tutorials/mcp-agent-workflow) | Connect an AI client to the hosted Data MCP |
+| [Scan cross-venue dislocations](./tutorials/cross-venue-dislocations) | Compare sharp sportsbook consensus vs. Kalshi/Polymarket (plus zero-datapoint `/api/v2/odds/sample` mode) |
 
 Copy [`.env.example`](./.env.example) to `.env` for local runs; `.env` is ignored by git. TypeScript files run with `npx tsx <file>`, Go programs with `go run .`, and Rust crates with `cargo run` from their folders.
 
