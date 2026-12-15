@@ -3,7 +3,7 @@
 Usage:
     export RUNDOWN_KEY='<your API key>'
     python dislocations_scanner.py --sample                     # 0 data points, works on any key (incl. Free)
-    python dislocations_scanner.py --sport 4                    # live NBA dislocations today (UTC; Ultra+)
+    python dislocations_scanner.py --sport 4                    # live NBA dislocations today (Ultra+)
     python dislocations_scanner.py --sport 4 --venue exchange --min-edge-bps 150 --sort ev
 
 Calls:
@@ -14,12 +14,13 @@ Calls:
 import argparse
 import os
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import requests
 
 API = "https://therundown.io/api/v2"
 MARKET_NAMES = {1: "Moneyline", 2: "Spread", 3: "Total"}
+OFFSET = 300  # minutes behind UTC: US Eastern standard time
 
 
 def fetch_json(path, key, params=None):
@@ -63,6 +64,7 @@ def run_scanner(args, key):
         )
     else:
         params = {
+            "offset": OFFSET,
             "venue_type": args.venue,
             "min_edge_bps": args.min_edge_bps,
             "sort": args.sort,
@@ -101,8 +103,8 @@ def main():
     ap.add_argument("--sport", type=int, default=4, help="Sport ID (default: 4 = NBA)")
     ap.add_argument(
         "--date",
-        default=datetime.now(timezone.utc).date().isoformat(),
-        help="UTC date YYYY-MM-DD (default: today UTC)",
+        default=(datetime.now(timezone.utc) - timedelta(minutes=OFFSET)).date().isoformat(),
+        help="US Eastern date YYYY-MM-DD (default: today)",
     )
     ap.add_argument(
         "--venue",

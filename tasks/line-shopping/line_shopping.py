@@ -10,10 +10,11 @@ import math
 import os
 import sys
 import urllib.request
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 BASE = "https://therundown.io/api/v2"
 BOOKS = {"19": "DraftKings", "22": "BetMGM", "23": "FanDuel"}
+OFFSET = 300  # minutes behind UTC: US Eastern standard time
 PARAMS = "market_ids=1&affiliate_ids=19,22,23&main_line=true"
 
 
@@ -59,8 +60,8 @@ def main():
     if len(sys.argv) > 1:
         events = get(f"/events/{sys.argv[1]}?{PARAMS}&hide_closed=true", key).get("events", [])
     else:
-        today = datetime.now(timezone.utc).date().isoformat()
-        events = get(f"/sports/4/events/{today}?{PARAMS}&hide_closed=true", key).get("events", [])
+        today = (datetime.now(timezone.utc) - timedelta(minutes=OFFSET)).date().isoformat()
+        events = get(f"/sports/4/events/{today}?offset={OFFSET}&{PARAMS}&hide_closed=true", key).get("events", [])
     for event in events:
         best = best_prices(event)
         if not best:

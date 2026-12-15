@@ -6,10 +6,11 @@ async function main() {
     console.error('Set RUNDOWN_KEY; see https://docs.therundown.io/quickstart');
     process.exit(1);
   }
-  const today = new Date().toISOString().slice(0, 10); // UTC date
+  const OFFSET = 300; // minutes behind UTC: US Eastern standard time
+  const today = new Date(Date.now() - OFFSET * 60_000).toISOString().slice(0, 10);
   const url =
-    `https://therundown.io/api/v2/sports/4/events/${today}` +
-    '?affiliate_ids=19,22,23&market_ids=1&main_line=true&hide_closed=true';
+    `https://therundown.io/api/v2/sports/4/events/${today}?offset=${OFFSET}` +
+    '&affiliate_ids=19,22,23&market_ids=1&main_line=true&hide_closed=true';
   const response = await fetch(url, { headers: { 'X-TheRundown-Key': key } });
   console.log(
     `HTTP ${response.status}  X-Datapoints: ${response.headers.get('X-Datapoints')}` +

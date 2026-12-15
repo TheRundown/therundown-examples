@@ -12,7 +12,7 @@ Docs: [Quickstart](https://docs.therundown.io/quickstart.md) | [API overview](ht
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 export RUNDOWN_KEY='<your API key>'
-python best_prices.py                       # first open NBA game today (UTC)
+python best_prices.py                       # first open NBA game today
 python best_prices.py --event-id <event_id> # or choose a game
 python best_prices.py --top 0               # list every book instead of the top 5
 ```

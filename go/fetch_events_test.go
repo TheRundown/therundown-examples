@@ -36,7 +36,7 @@ func TestRunDecodesNestedFixtureAndBuildsBoundedAuthenticatedRequest(t *testing.
 			t.Errorf("API key leaked into query")
 		}
 		q := req.URL.Query()
-		if q.Get("affiliate_ids") != "19,22,23" || q.Get("market_ids") != "1" || q.Get("main_line") != "true" || q.Get("hide_closed") != "true" {
+		if q.Get("offset") != "300" || q.Get("affiliate_ids") != "19,22,23" || q.Get("market_ids") != "1" || q.Get("main_line") != "true" || q.Get("hide_closed") != "true" {
 			t.Errorf("unexpected request filters: %v", q)
 		}
 		return &http.Response{StatusCode: 200, Body: io.NopCloser(bytes.NewReader(fixturePayload(t))), Header: make(http.Header)}, nil

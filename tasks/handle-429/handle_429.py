@@ -14,9 +14,10 @@ import sys
 import time
 import urllib.error
 import urllib.request
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 BASE = "https://therundown.io/api/v2"
+OFFSET = 300  # minutes behind UTC: US Eastern standard time
 
 
 class GaveUp(Exception):
@@ -68,9 +69,9 @@ def main():
     key = os.environ.get("RUNDOWN_KEY")
     if not key:
         sys.exit("Set RUNDOWN_KEY; see https://docs.therundown.io/quickstart")
-    today = datetime.now(timezone.utc).date().isoformat()
+    today = (datetime.now(timezone.utc) - timedelta(minutes=OFFSET)).date().isoformat()
     url = (f"{BASE}/sports/4/events/{today}"
-           "?affiliate_ids=19,22,23&market_ids=1&main_line=true&hide_closed=true")
+           f"?offset={OFFSET}&affiliate_ids=19,22,23&market_ids=1&main_line=true&hide_closed=true")
     try:
         body = get_json(url, key)
     except GaveUp as reason:

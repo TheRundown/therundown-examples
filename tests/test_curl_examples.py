@@ -40,7 +40,7 @@ class CurlExamplesTest(unittest.TestCase):
         self.assertNotIn('example-test-key', ' '.join(captured['argv']))
         self.assertIn('header = "X-TheRundown-Key: example-test-key"', captured['config'])
         self.assertNotIn('key=', captured['config'])
-        self.assertIn('affiliate_ids=19,22,23&market_ids=1,41', captured['config'])
+        self.assertIn('?offset=300&affiliate_ids=19,22,23&market_ids=1,41', captured['config'])
         self.assertIn('-fSs', captured['argv'])
 
     def test_invalid_historical_inputs_never_invoke_curl(self):

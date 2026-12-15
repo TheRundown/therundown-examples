@@ -10,6 +10,7 @@
 
 const API = 'https://therundown.io/api/v2';
 const DEFAULT_BOOKS = '19,22,23'; // DraftKings, BetMGM, FanDuel
+const OFFSET = 300; // minutes behind UTC: US Eastern standard time
 const MARKET_KIND: Record<number, string> = {
   1: 'ml', 41: 'ml', 2: 'spread', 42: 'spread', 3: 'total', 43: 'total',
 };
@@ -122,7 +123,7 @@ async function main() {
     process.exit(1);
   }
   const sport = arg('sport', '4');
-  const date = arg('date', new Date().toISOString().slice(0, 10));
+  const date = arg('date', new Date(Date.now() - OFFSET * 60_000).toISOString().slice(0, 10));
   const books = arg('books', DEFAULT_BOOKS).split(',').map((b) => b.trim()).filter(Boolean);
   const refreshes = Number(arg('refreshes', '3'));
   const interval = Number(arg('interval', '20'));
@@ -131,6 +132,7 @@ async function main() {
 
   for (let n = 1; n <= refreshes; n++) {
     const data = await get(`/sports/${sport}/events/${date}`, key, {
+      offset: String(OFFSET),
       market_ids: '1,2,3,41,42,43',
       affiliate_ids: books.join(','),
       main_line: 'true',
