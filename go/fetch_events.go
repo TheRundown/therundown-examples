@@ -17,6 +17,7 @@ import (
 )
 
 const base = "https://therundown.io/api/v2"
+const offset = 300 // minutes behind UTC: US Eastern standard time
 
 var allowedBooks = map[string]bool{"19": true, "22": true, "23": true}
 
@@ -59,6 +60,7 @@ func run(client *http.Client, output io.Writer, key, today string) error {
 		return fmt.Errorf("build request URL: %w", err)
 	}
 	q := u.Query()
+	q.Set("offset", fmt.Sprint(offset))
 	q.Set("affiliate_ids", "19,22,23")
 	q.Set("market_ids", "1")
 	q.Set("main_line", "true")
@@ -139,7 +141,8 @@ func main() {
 		log.Fatal("RUNDOWN_KEY env var is required")
 	}
 	client := &http.Client{Timeout: 15 * time.Second}
-	if err := run(client, os.Stdout, key, time.Now().UTC().Format("2006-01-02")); err != nil {
+	today := time.Now().UTC().Add(-offset * time.Minute).Format("2006-01-02")
+	if err := run(client, os.Stdout, key, today); err != nil {
 		log.Fatal(err)
 	}
 }

@@ -15,7 +15,7 @@ export RUNDOWN_KEY='<your API key>'
 npx tsx odds-screen.ts --sport 4 --refreshes 3 --interval 20
 ```
 
-Flags: `--sport` (default 4, NBA), `--date` (UTC, default today), `--books` (affiliate ids, default `19,22,23`), `--refreshes`, `--interval`, `--limit` (games printed per refresh).
+Flags: `--sport` (default 4, NBA), `--date` (US Eastern, default today), `--books` (affiliate ids, default `19,22,23`), `--refreshes`, `--interval`, `--limit` (games printed per refresh).
 
 Real output from one run is in [`sample-output.txt`](./sample-output.txt), trimmed.
 
@@ -25,7 +25,7 @@ Each refresh is one request:
 
 ```
 GET https://therundown.io/api/v2/sports/4/events/2026-12-06
-    ?market_ids=1,2,3,41,42,43&affiliate_ids=19,22,23&main_line=true&hide_closed=true
+    ?offset=300&market_ids=1,2,3,41,42,43&affiliate_ids=19,22,23&main_line=true&hide_closed=true
 X-TheRundown-Key: <your API key>
 ```
 

@@ -1,7 +1,7 @@
 /** Compare returned open moneylines, one row per quote. RUNDOWN_KEY; Node18+.
  * The helper spaces catalog and event calls for Free's burst limit.
  */
-const { BOOKS, createClient, moneylines } = require('./v2');
+const { BOOKS, OFFSET, createClient, moneylines, today } = require('./v2');
 
 async function main() {
   const get = createClient();
@@ -11,8 +11,8 @@ async function main() {
       book.affiliate_name ?? book.name ?? String(book.affiliate_id),
     ]),
   );
-  const today = new Date().toISOString().slice(0, 10);
-  const body = await get(`/sports/4/events/${today}`, {
+  const body = await get(`/sports/4/events/${today()}`, {
+    offset: OFFSET,
     affiliate_ids: Object.keys(BOOKS).join(','),
     market_ids: '1',
     main_line: 'true',

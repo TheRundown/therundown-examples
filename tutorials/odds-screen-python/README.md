@@ -15,17 +15,18 @@ export RUNDOWN_KEY='<your API key>'
 python odds_screen.py --sport 4 --refreshes 3 --interval 20
 ```
 
-Flags: `--sport` (default 4, NBA), `--date` (UTC, default today), `--books` (affiliate ids, default `19,22,23`), `--refreshes`, `--interval`, `--limit` (games printed per refresh).
+Flags: `--sport` (default 4, NBA), `--date` (US Eastern, default today), `--books` (affiliate ids, default `19,22,23`), `--refreshes`, `--interval`, `--limit` (games printed per refresh).
 
 Real output from one run is in [`sample-output.txt`](./sample-output.txt), trimmed.
 
 ## How it works
 
-**1. One request per refresh.** The script calls the V2 events endpoint for one sport and one UTC date:
+**1. One request per refresh.** The script calls the V2 events endpoint for one sport and one date. `offset=300` starts the day at midnight US Eastern standard time, not midnight UTC:
 
 ```
 GET https://therundown.io/api/v2/sports/4/events/2026-12-06
-    ?market_ids=1,2,3,41,42,43
+    ?offset=300
+    &market_ids=1,2,3,41,42,43
     &affiliate_ids=19,22,23
     &main_line=true
     &hide_closed=true

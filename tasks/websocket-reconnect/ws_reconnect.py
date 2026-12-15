@@ -18,13 +18,14 @@ import random
 import sys
 import time
 import urllib.request
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import websockets
 from websockets.exceptions import ConnectionClosed, InvalidStatus
 
 BASE = "wss://therundown.io/api/v2/ws/markets"
 REST = "https://therundown.io/api/v2"
+OFFSET = 300  # minutes behind UTC: US Eastern standard time
 BACKOFF_START, BACKOFF_CAP = 1.0, 30.0
 IDLE_LIMIT = 30  # docs: no frame (heartbeats included) for 30s+ means a dead connection
 
@@ -44,8 +45,8 @@ def say(msg):
 
 def fetch_snapshot(key, sport, books):
     """Resync step: one narrow REST snapshot after a reconnect."""
-    date = datetime.now(timezone.utc).date().isoformat()
-    url = (f"{REST}/sports/{sport}/events/{date}?market_ids=1&affiliate_ids={books}"
+    date = (datetime.now(timezone.utc) - timedelta(minutes=OFFSET)).date().isoformat()
+    url = (f"{REST}/sports/{sport}/events/{date}?offset={OFFSET}&market_ids=1&affiliate_ids={books}"
            "&main_line=true&hide_closed=true")
     req = urllib.request.Request(url, headers={"X-TheRundown-Key": key})
     with urllib.request.urlopen(req, timeout=15) as resp:

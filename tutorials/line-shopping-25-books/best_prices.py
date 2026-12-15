@@ -13,11 +13,12 @@ import argparse
 import os
 import sys
 from collections import defaultdict
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import requests
 
 API = "https://therundown.io/api/v2"
+OFFSET = 300  # minutes behind UTC: US Eastern standard time
 KINDS = {1: "Moneyline", 2: "Spread", 3: "Total"}
 
 
@@ -32,7 +33,7 @@ def pick_event(key, sport, date):
     data = get(
         f"/sports/{sport}/events/{date}",
         key,
-        {"market_ids": "1", "affiliate_ids": "19", "main_line": "true", "hide_closed": "true"},
+        {"offset": OFFSET, "market_ids": "1", "affiliate_ids": "19", "main_line": "true", "hide_closed": "true"},
     ).json()
     for event in data.get("events", []):
         if event.get("markets"):
@@ -65,7 +66,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--event-id")
     ap.add_argument("--sport", type=int, default=4)
-    ap.add_argument("--date", default=datetime.now(timezone.utc).date().isoformat())
+    ap.add_argument("--date", default=(datetime.now(timezone.utc) - timedelta(minutes=OFFSET)).date().isoformat(),
+                    help="US Eastern date YYYY-MM-DD (default today)")
     ap.add_argument("--top", type=int, default=5, help="books to list per side (0 = all)")
     args = ap.parse_args()
     key = os.environ.get("RUNDOWN_KEY")

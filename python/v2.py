@@ -2,11 +2,18 @@
 import math
 import os
 import time
+from datetime import datetime, timedelta, timezone
 
 import requests
 
 API = "https://therundown.io/api/v2"
 BOOKS = {"19": "DraftKings", "22": "BetMGM", "23": "FanDuel"}
+OFFSET = 300  # minutes behind UTC: US Eastern standard time
+
+
+def today():
+    """Today's date at that offset. Send the same offset with it."""
+    return (datetime.now(timezone.utc) - timedelta(minutes=OFFSET)).date().isoformat()
 
 
 class Client:

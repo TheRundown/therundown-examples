@@ -6,14 +6,17 @@ Examples and tutorials for the [TheRundown sports data API](https://therundown.i
 
 ```
 GET https://therundown.io/api/v2/sports/{sport_id}/events/{YYYY-MM-DD}
-    ?affiliate_ids=19,22,23
+    ?offset=300
+    &affiliate_ids=19,22,23
     &market_ids=1,2,3
     &main_line=true
     &hide_closed=true
 X-TheRundown-Key: {YOUR_KEY}
 ```
 
-Use a UTC calendar date for `{YYYY-MM-DD}`. This bounded request selects three books and three markets and asks for main lines with closed prices hidden. Authenticate with the `X-TheRundown-Key` header; the examples read the value from `RUNDOWN_KEY`.
+`offset` is in minutes behind UTC. With 300 the day starts at midnight Eastern standard time, so `{YYYY-MM-DD}` is the date in the eastern United States. Without it the day starts at midnight UTC, and an evening game in the United States is usually on the next date. Every dated example here sends 300.
+
+This bounded request selects three books and three markets and asks for main lines with closed prices hidden. Authenticate with the `X-TheRundown-Key` header; the examples read the value from `RUNDOWN_KEY`.
 
 ## What's in here
 

@@ -1,7 +1,7 @@
 """Opener versus closer, and a short price history, for one market on one finished event.
 
 Run: RUNDOWN_KEY=<your key> python3 line_movement.py [event_id]
-Without an event_id it picks the first finished NBA game from yesterday (UTC).
+Without an event_id it picks the first finished NBA game from yesterday.
 Uses GET /events/{id}/openers, /events/{id}/closing and /events/{id}/markets/{market_id}/history.
 Standard library only. Plan access: see the README.
 """
@@ -15,6 +15,7 @@ BASE = "https://therundown.io/api/v2"
 BOOKS = {"19": "DraftKings", "22": "BetMGM", "23": "FanDuel"}
 FILTER = "market_ids=1&affiliate_ids=19,22,23"  # full-game moneyline, three books
 HISTORY_POINTS = 8
+OFFSET = 300  # minutes behind UTC: US Eastern standard time
 
 
 def get(path, key):
@@ -45,8 +46,8 @@ def main():
     if len(sys.argv) > 1:
         event_id = sys.argv[1]
     else:
-        day = (datetime.now(timezone.utc) - timedelta(days=1)).date().isoformat()
-        listing = get(f"/sports/4/events/{day}?market_ids=1&affiliate_ids=19", key)
+        day = (datetime.now(timezone.utc) - timedelta(days=1, minutes=OFFSET)).date().isoformat()
+        listing = get(f"/sports/4/events/{day}?offset={OFFSET}&market_ids=1&affiliate_ids=19", key)
         finals = [e for e in listing.get("events", [])
                   if e.get("score", {}).get("event_status") == "STATUS_FINAL"]
         if not finals:

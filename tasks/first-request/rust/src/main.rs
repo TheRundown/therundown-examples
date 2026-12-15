@@ -3,10 +3,12 @@
 use serde_json::Value;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-// UTC calendar date from the system clock (civil-from-days), no date crate needed.
-fn utc_today() -> String {
-    let days = (SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_secs() / 86400) as i64;
-    let z = days + 719468;
+const OFFSET: i64 = 300; // minutes behind UTC: US Eastern standard time
+
+// Today's date at that offset (civil-from-days), no date crate needed.
+fn today() -> String {
+    let now = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_secs() as i64;
+    let z = (now - OFFSET * 60) / 86400 + 719468;
     let era = z.div_euclid(146097);
     let doe = z.rem_euclid(146097);
     let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365;
@@ -22,8 +24,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let key = std::env::var("RUNDOWN_KEY")
         .map_err(|_| "Set RUNDOWN_KEY; see https://docs.therundown.io/quickstart")?;
     let url = format!(
-        "https://therundown.io/api/v2/sports/4/events/{}?affiliate_ids=19,22,23&market_ids=1&main_line=true&hide_closed=true",
-        utc_today()
+        "https://therundown.io/api/v2/sports/4/events/{}?offset={OFFSET}&affiliate_ids=19,22,23&market_ids=1&main_line=true&hide_closed=true",
+        today()
     );
     let client = reqwest::blocking::Client::builder().timeout(Duration::from_secs(15)).build()?;
     let resp = client.get(url).header("X-TheRundown-Key", key).send()?;

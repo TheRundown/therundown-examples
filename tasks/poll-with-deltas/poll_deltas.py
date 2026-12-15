@@ -19,10 +19,11 @@ import sys
 import time
 import urllib.error
 import urllib.request
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 BASE = "https://therundown.io/api/v2"
 SPORT_ID = 4  # NBA
+OFFSET = 300  # minutes behind UTC: US Eastern standard time
 MARKETS = "1,41"  # full-game moneyline and its live variant; same scope in snapshot and delta
 BOOKS = "19,22,23"
 
@@ -60,9 +61,9 @@ def key_of(event_id, market_id, participant_id, participant_type, line, affiliat
 
 def snapshot(key):
     """Load a narrow snapshot into {identity: price}. Returns (prices, events, meta, headers, status)."""
-    today = datetime.now(timezone.utc).date().isoformat()
+    today = (datetime.now(timezone.utc) - timedelta(minutes=OFFSET)).date().isoformat()
     status, headers, body = call(f"/sports/{SPORT_ID}/events/{today}", {
-        "market_ids": MARKETS, "affiliate_ids": BOOKS, "main_line": "true"}, key)
+        "offset": OFFSET, "market_ids": MARKETS, "affiliate_ids": BOOKS, "main_line": "true"}, key)
     if status != 200:
         return {}, set(), {}, headers, status
     prices, events = {}, set()

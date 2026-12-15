@@ -12,12 +12,13 @@ import argparse
 import os
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import requests
 
 API = "https://therundown.io/api/v2"
 DEFAULT_BOOKS = "19,22,23"  # DraftKings, BetMGM, FanDuel
+OFFSET = 300  # minutes behind UTC: US Eastern standard time
 # In-play twins map onto the prematch market they mirror.
 MARKET_KIND = {1: "ml", 41: "ml", 2: "spread", 42: "spread", 3: "total", 43: "total"}
 
@@ -136,7 +137,7 @@ def render(events, books, names, limit=3):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--sport", type=int, default=4, help="sport id (default 4, NBA)")
-    ap.add_argument("--date", default=None, help="UTC date YYYY-MM-DD (default today)")
+    ap.add_argument("--date", default=None, help="US Eastern date YYYY-MM-DD (default today)")
     ap.add_argument("--books", default=DEFAULT_BOOKS, help="affiliate ids, comma separated")
     ap.add_argument("--refreshes", type=int, default=3, help="number of refreshes (bounded)")
     ap.add_argument("--interval", type=float, default=20, help="seconds between refreshes")
@@ -146,7 +147,7 @@ def main():
     key = os.environ.get("RUNDOWN_KEY")
     if not key:
         sys.exit("Set RUNDOWN_KEY first; see https://docs.therundown.io/quickstart")
-    date = args.date or datetime.now(timezone.utc).date().isoformat()
+    date = args.date or (datetime.now(timezone.utc) - timedelta(minutes=OFFSET)).date().isoformat()
     books = [b.strip() for b in args.books.split(",") if b.strip()]
     names = book_names(key)
 
@@ -155,6 +156,7 @@ def main():
             f"/sports/{args.sport}/events/{date}",
             key,
             {
+                "offset": OFFSET,
                 "market_ids": "1,2,3,41,42,43",
                 "affiliate_ids": ",".join(books),
                 "main_line": "true",

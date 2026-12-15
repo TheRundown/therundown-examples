@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Fetch a dated event snapshot as raw JSON. This is latest recorded state for
-# the date, not a reconstruction of odds at a specific time.
+# the date, not a reconstruction of odds at a specific time. offset=300 starts
+# the day at midnight US Eastern standard time.
 # Requires RUNDOWN_KEY. See https://therundown.io/pricing/api for plan details.
 set -euo pipefail
 
@@ -22,6 +23,6 @@ if [[ ! "$SPORT_ID" =~ ^[1-9][0-9]*$ ]]; then
 fi
 
 curl -fSs --connect-timeout 10 --max-time 30 --config - <<EOF
-url = "https://therundown.io/api/v2/sports/${SPORT_ID}/events/${DATE}?affiliate_ids=19,22,23&market_ids=1,2,3&main_line=true&hide_closed=false"
+url = "https://therundown.io/api/v2/sports/${SPORT_ID}/events/${DATE}?offset=300&affiliate_ids=19,22,23&market_ids=1,2,3&main_line=true&hide_closed=false"
 header = "X-TheRundown-Key: ${RUNDOWN_KEY}"
 EOF

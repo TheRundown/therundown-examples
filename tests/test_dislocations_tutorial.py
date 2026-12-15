@@ -89,6 +89,7 @@ class DislocationsTutorialTest(unittest.TestCase):
         self.assertEqual(
             get.call_args.kwargs["params"],
             {
+                "offset": 300,
                 "venue_type": "exchange",
                 "min_edge_bps": 150,
                 "min_liquidity_usd": 500.0,

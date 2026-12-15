@@ -5,6 +5,7 @@
 
 const BASE = 'https://therundown.io/api/v2';
 const BOOKS: Record<string, string> = { '19': 'DraftKings', '22': 'BetMGM', '23': 'FanDuel' };
+const OFFSET = 300; // minutes behind UTC: US Eastern standard time
 const PARAMS = 'market_ids=1&affiliate_ids=19,22,23&main_line=true&hide_closed=true';
 
 // V2 marks a closed price with a non-empty closed_at (V1 used a 0.0001 sentinel; skipped too).
@@ -24,9 +25,9 @@ async function main() {
     process.exit(1);
   }
   const eventId = process.argv[2];
-  const today = new Date().toISOString().slice(0, 10); // UTC date
-  const path = eventId ? `/events/${eventId}` : `/sports/4/events/${today}`;
-  const response = await fetch(`${BASE}${path}?${PARAMS}`, { headers: { 'X-TheRundown-Key': key } });
+  const today = new Date(Date.now() - OFFSET * 60_000).toISOString().slice(0, 10);
+  const path = eventId ? `/events/${eventId}?` : `/sports/4/events/${today}?offset=${OFFSET}&`;
+  const response = await fetch(`${BASE}${path}${PARAMS}`, { headers: { 'X-TheRundown-Key': key } });
   console.log(
     `HTTP ${response.status}  X-Data-Delay-Seconds: ${response.headers.get('X-Data-Delay-Seconds') ?? '(not sent)'}`,
   );

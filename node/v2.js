@@ -1,6 +1,11 @@
 // Helpers for these sequential examples, scoped to the three Free books.
 const API = 'https://therundown.io/api/v2';
 const BOOKS = { 19: 'DraftKings', 22: 'BetMGM', 23: 'FanDuel' };
+const OFFSET = 300; // minutes behind UTC: US Eastern standard time
+
+/** Today's date at that offset. Send the same offset with it. */
+const today = () =>
+  new Date(Date.now() - OFFSET * 60_000).toISOString().slice(0, 10);
 
 function createClient({
   key = process.env.RUNDOWN_KEY,
@@ -67,4 +72,4 @@ function* moneylines(event) {
     }
   }
 }
-module.exports = { BOOKS, createClient, moneylines };
+module.exports = { BOOKS, OFFSET, createClient, moneylines, today };

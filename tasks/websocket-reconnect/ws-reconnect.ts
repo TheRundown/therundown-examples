@@ -50,9 +50,10 @@ const state = {
 };
 
 async function fetchSnapshot(): Promise<[number, string]> {
-  const date = new Date().toISOString().slice(0, 10);
+  const OFFSET = 300; // minutes behind UTC: US Eastern standard time
+  const date = new Date(Date.now() - OFFSET * 60_000).toISOString().slice(0, 10);
   const res = await fetch(
-    `${REST}/sports/${sport}/events/${date}?market_ids=1&affiliate_ids=${books}&main_line=true&hide_closed=true`,
+    `${REST}/sports/${sport}/events/${date}?offset=${OFFSET}&market_ids=1&affiliate_ids=${books}&main_line=true&hide_closed=true`,
     { headers: { 'X-TheRundown-Key': key! } },
   );
   if (!res.ok) throw new Error(`snapshot HTTP ${res.status}`);

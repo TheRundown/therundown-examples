@@ -7,7 +7,7 @@ for example, a missing X-Data-Delay-Seconds means the delay is unknown.
 import os
 import sys
 import urllib.request
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 # Headers named in https://docs.therundown.io/rate-limits (Usage Headers).
 HEADERS = [
@@ -21,9 +21,10 @@ key = os.environ.get("RUNDOWN_KEY")
 if not key:
     sys.exit("Set RUNDOWN_KEY; see https://docs.therundown.io/quickstart")
 
-today = datetime.now(timezone.utc).date().isoformat()
+OFFSET = 300  # minutes behind UTC: US Eastern standard time
+today = (datetime.now(timezone.utc) - timedelta(minutes=OFFSET)).date().isoformat()
 url = (f"https://therundown.io/api/v2/sports/4/events/{today}"
-       "?affiliate_ids=19,22,23&market_ids=1&main_line=true&hide_closed=true")
+       f"?offset={OFFSET}&affiliate_ids=19,22,23&market_ids=1&main_line=true&hide_closed=true")
 request = urllib.request.Request(url, headers={"X-TheRundown-Key": key})
 with urllib.request.urlopen(request, timeout=15) as response:
     print(f"HTTP {response.status}")

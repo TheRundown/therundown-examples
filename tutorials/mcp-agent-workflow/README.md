@@ -120,7 +120,7 @@ Once the server is connected, try these prompts. Tool names are the curated ones
    The agent calls `list_affiliates`, then uses the returned `affiliate_id` values as filters later.
 
 3. **"Show tonight's NBA games with moneyline, spread and total from DraftKings and FanDuel."**
-   The agent calls `list_events` with `sport_id` 4, today's UTC date, `market_ids` `[1, 2, 3]` and `affiliate_ids` `[19, 23]`.
+   The agent calls `list_events` with `sport_id` 4, today's US Eastern date, `offset` 300 (minutes behind UTC, so the day starts at midnight Eastern standard time), `market_ids` `[1, 2, 3]` and `affiliate_ids` `[19, 23]`.
 
 4. **"For the Houston game, show each book's main line with the update time, and say if anything is missing."**
    The agent resolves the event id with `list_events`, then calls `get_main_lines` for that `event_id`. It should report empty results as empty rather than guessing prices.

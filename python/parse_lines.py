@@ -3,9 +3,7 @@
 Run: python parse_lines.py. Requires RUNDOWN_KEY and requests.
 The helper spaces the catalog and event calls for Free's burst limit.
 """
-from datetime import datetime, timezone
-
-from v2 import BOOKS, Client, moneylines
+from v2 import BOOKS, OFFSET, Client, moneylines, today
 
 
 def main():
@@ -13,9 +11,8 @@ def main():
     catalog = client.get("/affiliates")
     books = {str(book["affiliate_id"]): book.get("affiliate_name") or book.get("name") or str(book["affiliate_id"])
              for book in catalog.get("affiliates") or []}
-    today = datetime.now(timezone.utc).date().isoformat()
-    body = client.get(f"/sports/4/events/{today}", {
-        "affiliate_ids": ",".join(BOOKS), "market_ids": "1",
+    body = client.get(f"/sports/4/events/{today()}", {
+        "offset": OFFSET, "affiliate_ids": ",".join(BOOKS), "market_ids": "1",
         "main_line": "true", "hide_closed": "true",
     })
     for event in body.get("events") or []:

@@ -4,7 +4,7 @@ For one finished event, print each book's opening moneyline next to its closing 
 
 ```bash
 export RUNDOWN_KEY='<your API key>'
-python3 line_movement.py            # first finished NBA game from yesterday (UTC)
+python3 line_movement.py            # first finished NBA game from yesterday
 python3 line_movement.py EVENT_ID   # or a specific event
 ```
 
