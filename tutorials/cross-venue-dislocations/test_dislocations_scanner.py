@@ -1,16 +1,14 @@
-"""Offline contract tests for the cross-venue dislocations scanner tutorial."""
+"""Offline tests of the cross-venue dislocations scanner.
 
+Run: python3 -m unittest -v test_dislocations_scanner   (from this folder)
+"""
 import argparse
 import contextlib
 import io
-import sys
 import unittest
-from pathlib import Path
 from unittest.mock import Mock, patch
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "tutorials" / "cross-venue-dislocations"))
-import dislocations_scanner  # noqa: E402
+import dislocations_scanner
 
 
 SAMPLE_PAYLOAD = {

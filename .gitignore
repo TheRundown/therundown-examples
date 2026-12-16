@@ -1,12 +1,9 @@
 .env
 .env.*
-!.env.example
 *.pyc
 __pycache__/
 .venv/
 node_modules/
 *.log
 .DS_Store
-snapshot.json
-snapshot-headers.txt
 target/

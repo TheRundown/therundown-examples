@@ -2,7 +2,7 @@
 
 A bounded reader for the V2 Markets WebSocket that reconnects with exponential backoff and jitter when the connection closes or errors. It runs for N seconds or until M price frames, prints one compact line per message, then exits.
 
-Python: [`ws_reconnect.py`](./ws_reconnect.py). TypeScript (Node 18): [`ws-reconnect.ts`](./ws-reconnect.ts). The walkthrough of why it works this way is in [`tutorials/websocket-reader-reconnect`](../../tutorials/websocket-reader-reconnect).
+Python: [`ws_reconnect.py`](./ws_reconnect.py). TypeScript (Node 18): [`ws-reconnect.ts`](./ws-reconnect.ts). In Go and Rust the SDK reconnects for you: [Go](https://github.com/TheRundown/therundown-go/tree/main/examples/stream-markets), [Rust](https://github.com/TheRundown/therundown-rust/blob/main/examples/stream_markets.rs). The walkthrough of why it works this way is in [`tutorials/websocket-reader-reconnect`](../../tutorials/websocket-reader-reconnect).
 
 ## Plan and limits (from the docs)
 
