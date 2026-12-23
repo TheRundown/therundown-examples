@@ -66,7 +66,11 @@ type Outcome = { code?: number; reason?: string; retryAfter?: string; status?: n
 /** One connection. Resolves with how it ended; never rejects. */
 function runOnce(): Promise<Outcome> {
   return new Promise((resolve) => {
-    const ws = new WebSocket(url, { headers: { 'X-TheRundown-Key': key! }, handshakeTimeout: 10_000 });
+    const ws = new WebSocket(url, {
+      headers: { 'X-TheRundown-Key': key! },
+      handshakeTimeout: 10_000,
+      perMessageDeflate: false, // Node.js unpacks compressed messages slowly: a large stream can fall behind
+    });
     let opened = 0;
     let lastFrame = Date.now();
     let result: Outcome | null = null;
