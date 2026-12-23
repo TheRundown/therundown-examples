@@ -63,4 +63,5 @@ The `429` and `Retry-After` branch is written to the documented response but was
 ## Notes
 
 - This reader logs price changes. It does not build a complete board. For that, bootstrap from REST and apply the stream as changes; see the [streaming guide](https://docs.therundown.io/guides/websocket-streaming.md).
+- The TypeScript reader turns compression off with `perMessageDeflate: false`. The `ws` package asks for compressed messages by default, and Node.js unpacks them slowly. On a large stream, your prices can then come late, without an error. See [Check That You Keep Up](https://docs.therundown.io/guides/websocket-streaming#check-that-you-keep-up).
 - Connections have a maximum lifetime (1 hour plus up to 15 minutes of jitter on this endpoint), after which the server closes with `max_lifetime:reconnect_normally`. A long-running reader should expect that.
