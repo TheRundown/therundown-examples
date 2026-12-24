@@ -63,8 +63,17 @@ async function fetchSnapshot(): Promise<[number, string]> {
 
 type Outcome = { code?: number; reason?: string; retryAfter?: string; status?: number; error?: string };
 
+async function resyncNow() {
+  try {
+    const [n, cost] = await fetchSnapshot();
+    say(`resync: REST snapshot returned ${n} events (X-Datapoints ${cost})`);
+  } catch (err) {
+    say(`resync failed: ${redact((err as Error).message)}`);
+  }
+}
+
 /** One connection. Resolves with how it ended; never rejects. */
-function runOnce(): Promise<Outcome> {
+function runOnce(resync: boolean): Promise<Outcome> {
   return new Promise((resolve) => {
     const ws = new WebSocket(url, {
       headers: { 'X-TheRundown-Key': key! },
@@ -91,6 +100,7 @@ function runOnce(): Promise<Outcome> {
     ws.on('open', () => {
       opened = Date.now();
       say(`connected (attempt ${state.attempt + 1})`);
+      if (resync) void resyncNow(); // after connecting, so that no change falls in between
     });
     ws.on('message', (raw) => {
       lastFrame = Date.now();
@@ -100,9 +110,10 @@ function runOnce(): Promise<Outcome> {
       else if (msg.meta?.type === 'market_price') {
         state.messages++;
         const d = msg.data;
+        const price = d.closed_at ? 'closed' : d.price; // a closed line keeps its last price
         say(
           `[${state.messages}] event=${String(d.event_id ?? '?').slice(0, 8)} book=${d.affiliate_id} ` +
-            `market=${d.market_id} line=${d.line} price=${d.price} (was ${d.previous_price})`,
+            `market=${d.market_id} line=${d.line} price=${price} (was ${d.previous_price})`,
         );
       }
     });
@@ -133,16 +144,8 @@ async function main(): Promise<number> {
   say(`endpoint ${redact(url.split('?')[0])}  filters ${query}`);
   let first = true;
   while (!state.done && Date.now() < state.deadline) {
-    if (!first) {
-      try {
-        const [n, cost] = await fetchSnapshot();
-        say(`resync: REST snapshot returned ${n} events (X-Datapoints ${cost})`);
-      } catch (err) {
-        say(`resync failed: ${redact((err as Error).message)}`);
-      }
-    }
+    const outcome = await runOnce(!first);
     first = false;
-    const outcome = await runOnce();
     if (state.done) break;
     if (outcome.status) {
       say(`upgrade rejected: HTTP ${outcome.status}`);

@@ -38,7 +38,7 @@ base = min(1.0 * 2 ** attempt, 30.0)
 delay = min(base + random.uniform(0, 1), 30.0)
 ```
 
-Against a local stub that closed three connections in a row, the waits were 1.2, 2.8 and 5.0 seconds (see [`sample-output.txt`](./sample-output.txt)).
+Against a local stub that closed three connections in a row, the waits were 1.9, 3.0 and 5.0 seconds (see [`sample-output.txt`](./sample-output.txt)).
 
 ## Step 3: honor the connection limit
 
@@ -50,7 +50,7 @@ A silent connection is not always a healthy one. Heartbeats arrive every 15 seco
 
 ## Step 5: resume state with a REST snapshot
 
-The stream carries changes, not a replay of what you missed. After a reconnect, fetch current state from REST before trusting your local board. The reader does this with a narrow request (one sport, one market, the books you watch, `main_line=true`, `hide_closed=true`) so the cost stays small; in the saved run it returned 6 events for 38 data points. A full client would replace its in-memory prices with the snapshot and then apply stream changes on top. See [Efficient Polling](https://docs.therundown.io/guides/efficient-polling.md) for the bounded bootstrap.
+The stream carries changes, not a replay of what you missed. After a reconnect, fetch current state from REST before trusting your local board. Connect first, then fetch: the other way round, you miss the changes in between. The reader does this with a narrow request (one sport, one market, the books you watch, `main_line=true`, `hide_closed=true`) so the cost stays small; in the saved TypeScript run it returned 1 event for 8 data points. A full client would replace its in-memory prices with the snapshot and then apply stream changes on top. With `main_line=true`, it keeps one line for each side of a market at each sportsbook, not one for each `id`: see [Follow Main Lines](https://docs.therundown.io/api-reference/v2/websocket#follow-main-lines). [Building an Odds Screen](https://docs.therundown.io/guides/building-odds-screen) has a whole program.
 
 ## Step 6: bound the loop
 
