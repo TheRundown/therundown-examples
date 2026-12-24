@@ -1,35 +1,42 @@
-# Python (ws_reconnect.py --seconds 18 --max-messages 40 --drop-after-seconds 5)
-16:10:13  endpoint wss://therundown.io/api/v2/ws/markets  filters sport_ids=4&market_ids=1,2,3&affiliate_ids=19,22,23&main_line=true
-16:10:13  connected (attempt 1)
-16:10:18  forced close for the demo (client side, not a network failure)
-16:10:18  closed: code=4000 reason=demo
-16:10:18  reconnecting in 1.4s (backoff step 0)
-16:10:20  resync: REST snapshot returned 6 events (X-Datapoints 38)
-16:10:20  connected (attempt 2)
-16:10:31  [1] event=1c097d36 book=22 market=3 line=216.5 price=-112 (was -110)
-16:10:31  [2] event=1c097d36 book=22 market=3 line=216.5 price=-105 (was -108)
-16:10:31  [3] event=1c097d36 book=22 market=1 line=Washington Wizards price=360 (was 375)
-16:10:31  done: 3 price frames
+# Python (ws_reconnect.py --seconds 40 --max-messages 5 --drop-after-seconds 3), on a day without NBA games
+06:18:46  endpoint wss://therundown.io/api/v2/ws/markets  filters sport_ids=4&market_ids=1,2,3&affiliate_ids=19,22,23&main_line=true
+06:18:46  connected (attempt 1)
+06:18:49  forced close for the demo (client side, not a network failure)
+06:18:49  closed: code=4000 reason=demo
+06:18:49  reconnecting in 1.2s (backoff step 0)
+06:18:51  connected (attempt 2)
+06:18:51  resync: REST snapshot returned 0 events (X-Datapoints ?)
+06:18:55  [1] event=ad17fe05 book=19 market=2 line=-3.5 price=closed (was None)
+06:18:55  [2] event=ad17fe05 book=19 market=2 line=+3.5 price=closed (was None)
+06:18:55  [3] event=ad17fe05 book=19 market=1 line=New York Knicks price=+152 (was 136)
+06:18:55  [4] event=ad17fe05 book=19 market=1 line=San Antonio Spurs price=-181 (was -162)
+06:18:55  [5] event=ad17fe05 book=19 market=3 line=214.5 price=-110 (was -111)
+06:18:55  done: 5 price frames
 
-# TypeScript (ws-reconnect.ts, same flags)
-16:09:49  endpoint wss://therundown.io/api/v2/ws/markets  filters sport_ids=4&market_ids=1,2,3&affiliate_ids=19,22,23&main_line=true
-16:09:49  connected (attempt 1)
-16:09:54  forced close for the demo (client side, not a network failure)
-16:09:54  closed: code=4000 reason=demo
-16:09:54  reconnecting in 1.9s (backoff step 0)
-16:09:56  resync: REST snapshot returned 6 events (X-Datapoints 38)
-16:09:56  connected (attempt 2)
-16:10:07  done: 0 price frames
+# TypeScript (ws-reconnect.ts --sport 2 --books 19,25,26 --seconds 18 --max-messages 6 --drop-after-seconds 3)
+06:18:12  endpoint wss://therundown.io/api/v2/ws/markets  filters sport_ids=2&market_ids=1,2,3&affiliate_ids=19,25,26&main_line=true
+06:18:12  connected (attempt 1)
+06:18:15  forced close for the demo (client side, not a network failure)
+06:18:15  closed: code=4000 reason=demo
+06:18:15  reconnecting in 1.4s (backoff step 0)
+06:18:18  connected (attempt 2)
+06:18:20  resync: REST snapshot returned 1 events (X-Datapoints 8)
+06:18:30  done: 0 price frames
 
-# Backoff against a local stub that closes 3 times with code 1011 (python, --url ws://127.0.0.1:8765)
+# Backoff against a local stub that closes 3 times with code 1011, then sends a closed line (python, --url ws://127.0.0.1:8765)
 endpoint ws://127.0.0.1:8765
 connected (attempt 1)
 closed: code=1011 reason=market_state_capacity:reconnect_and_catchup
-reconnecting in 1.2s (backoff step 0)
+reconnecting in 1.9s (backoff step 0)
 connected (attempt 2)
+resync: REST snapshot returned 0 events (X-Datapoints ?)
 closed: code=1011 reason=market_state_capacity:reconnect_and_catchup
-reconnecting in 2.8s (backoff step 1)
+reconnecting in 3.0s (backoff step 1)
 connected (attempt 3)
+resync: REST snapshot returned 0 events (X-Datapoints ?)
 closed: code=1011 reason=market_state_capacity:reconnect_and_catchup
 reconnecting in 5.0s (backoff step 2)
 connected (attempt 4)
+resync: REST snapshot returned 0 events (X-Datapoints ?)
+[1] event=aaaaaaaa book=19 market=2 line=-3.5 price=closed (was -112)
+done: 1 price frames

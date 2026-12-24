@@ -59,18 +59,25 @@ def fetch_snapshot(key, sport, books):
 def format_frame(msg):
     d = msg["data"]
     prev = d.get("previous_price")
+    price = "closed" if d.get("closed_at") else d.get("price")  # a closed line keeps its last price
     return (f"event={str(d.get('event_id', '?'))[:8]} book={d.get('affiliate_id')} "
-            f"market={d.get('market_id')} line={d.get('line')} price={d.get('price')} (was {prev})")
+            f"market={d.get('market_id')} line={d.get('line')} price={price} (was {prev})")
 
 
 class Stop(Exception):
     """Raised when the server tells us not to come back."""
 
 
-async def run_once(url, key, state, args):
+async def run_once(url, key, state, args, resync):
     async with websockets.connect(url, additional_headers={"X-TheRundown-Key": key},
                                   open_timeout=10) as ws:
         say(f"connected (attempt {state['attempt'] + 1})")
+        if resync:  # after connecting, so that no change falls in between; new frames wait
+            try:
+                n, cost = await asyncio.to_thread(fetch_snapshot, key, args.sport, args.books)
+                say(f"resync: REST snapshot returned {n} events (X-Datapoints {cost})")
+            except OSError as err:
+                say(f"resync failed: {redact(err, key)}")
         opened = time.monotonic()
         dropped = False
         while True:
@@ -127,11 +134,8 @@ async def main_async(args, key):
     while not state["done"] and time.monotonic() < state["deadline"]:
         close_code = reason = retry_after = None
         try:
-            if not first:
-                n, cost = await asyncio.to_thread(fetch_snapshot, key, args.sport, args.books)
-                say(f"resync: REST snapshot returned {n} events (X-Datapoints {cost})")
-            first = False
-            await run_once(url, key, state, args)
+            resync, first = not first, False
+            await run_once(url, key, state, args, resync)
             if state["done"]:
                 break
             close_code, reason = 4000, "demo"

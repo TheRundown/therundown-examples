@@ -47,7 +47,7 @@ Run one reader at a time. A second concurrent connection on an Ultra account get
 | HTTP `401` or `403` | Stop. The key or plan is the problem. |
 | Close reason containing `do_not_reconnect` | Stop (quota exhausted, account suspended or key revoked). |
 | No frame for 30 seconds | Treat as dead and reconnect (the docs advise this; heartbeats arrive every 15 seconds). |
-| After each reconnect | One narrow REST snapshot is fetched and counted, because updates sent while you were away are not replayed. |
+| After each reconnect | As soon as the connection is open, one narrow REST snapshot is fetched and counted, because updates sent while you were away are not replayed. |
 
 The URL printed at startup has no key in it, and error text passes through a redaction helper so a key can never reach the terminal.
 
@@ -55,13 +55,15 @@ The URL printed at startup has no key in it, and error text passes through a red
 
 Two checks were run, one at a time:
 
-1. **Real endpoint, forced close.** With `--drop-after-seconds 5` the client closes its own socket once (close code `4000`), then reconnects, runs the REST resync, and continues. This is a client-side close, not a real network failure, so the real server never saw a failed upgrade.
-2. **Local stub server.** A tiny local WebSocket server closed the first three connections with code `1011` and then sent frames. The reader waited about 1, 3 and 5 seconds between attempts (backoff steps 0, 1, 2 plus jitter) and then read the frames. The output is in [`tutorials/websocket-reader-reconnect/sample-output.txt`](../../tutorials/websocket-reader-reconnect/sample-output.txt).
+1. **Real endpoint, forced close.** With `--drop-after-seconds 3` the client closes its own socket once (close code `4000`), then reconnects, runs the REST resync, and continues. This is a client-side close, not a real network failure, so the real server never saw a failed upgrade.
+2. **Local stub server.** A tiny local WebSocket server closed the first three connections with code `1011` and then sent frames. The reader waited about 2, 3 and 5 seconds between attempts (backoff steps 0, 1, 2 plus jitter) and then read the frames. The output is in [`tutorials/websocket-reader-reconnect/sample-output.txt`](../../tutorials/websocket-reader-reconnect/sample-output.txt).
 
 The `429` and `Retry-After` branch is written to the documented response but was not triggered against the real service, to avoid hitting the connection cap.
 
 ## Notes
 
-- This reader logs price changes. It does not build a complete board. For that, bootstrap from REST and apply the stream as changes; see the [streaming guide](https://docs.therundown.io/guides/websocket-streaming.md).
+- This reader logs price changes. It does not build a complete board. For that, connect first, then load a list from REST and apply the stream on top; [Building an Odds Screen](https://docs.therundown.io/guides/building-odds-screen) has a whole program.
+- A frame with `closed_at` closes the line. Its `price` is still the last price, so the reader prints `closed` instead.
+- The request uses `main_line=true`. No frame tells you that a line is no longer the main line. If you save prices, keep one line for each side of a market at each sportsbook, not one for each `id`: see [Follow Main Lines](https://docs.therundown.io/api-reference/v2/websocket#follow-main-lines).
 - The TypeScript reader turns compression off with `perMessageDeflate: false`. The `ws` package asks for compressed messages by default, and Node.js unpacks them slowly. On a large stream, your prices can then come late, without an error. See [Check That You Keep Up](https://docs.therundown.io/guides/websocket-streaming#check-that-you-keep-up).
 - Connections have a maximum lifetime (1 hour plus up to 15 minutes of jitter on this endpoint), after which the server closes with `max_lifetime:reconnect_normally`. A long-running reader should expect that.
