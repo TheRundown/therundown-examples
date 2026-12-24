@@ -74,12 +74,11 @@ class PollDeltasTest(unittest.TestCase):
         self.assertEqual(pd.apply_deltas([dict(row("-105"), change_type="reopen")], events, prices), 1)
         self.assertEqual(pd.open_count(prices), 1)
 
-    def run_main(self, routes, delay, entitled=True):
+    def run_main(self, routes, delay):
         import os, sys
         server, seen = serve(routes)
         pd.BASE = f"http://127.0.0.1:{server.server_port}"
         os.environ.update({"RUNDOWN_KEY": "k"})
-        os.environ["RUNDOWN_ZERO_DELAY_ENTITLEMENT"] = "1" if entitled else "0"
         sys.argv = ["poll_deltas.py", "--iterations", "2", "--interval", "0"]
         import io, contextlib
         out = io.StringIO()
@@ -137,10 +136,10 @@ class PollDeltasTest(unittest.TestCase):
         self.assertEqual(cursors, [10, 11, 12, 13, 14, 15])
         self.assertIn("has_more=True", out)
 
-    def test_no_delta_when_delay_unknown_or_not_entitled(self):
-        for delay, entitled in ((None, True), ("300", True), ("0", False)):
-            out, seen = self.run_main(self.routes(delay), delay, entitled)
-            self.assertIn("repeated narrow snapshots", out)
+    def test_no_delta_when_the_header_is_missing_or_higher(self):
+        for delay in (None, "300", "30"):
+            out, seen = self.run_main(self.routes(delay), delay)
+            self.assertIn("load the list again", out)
             self.assertFalse([p for p in seen if "/markets/delta" in p])
 
 

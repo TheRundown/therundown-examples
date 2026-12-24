@@ -19,12 +19,9 @@ One request returns at most 5,000 changes and looks through a limited part of th
 
 ## The delay condition
 
-Delta polling is for keys with **known zero data delay**. The docs say delayed plans use narrow, repeated event snapshots instead, and that a missing `X-Data-Delay-Seconds` header means the delay is unknown, not zero. So the script uses deltas only when both hold:
+Delta polling works only **without a data delay**, as on Ultra and above. So the script uses deltas only when the snapshot response has the header `X-Data-Delay-Seconds: 0`.
 
-1. you set `RUNDOWN_ZERO_DELAY_ENTITLEMENT=1` (your declaration that your plan has zero delay), and
-2. the snapshot response explicitly reports `X-Data-Delay-Seconds: 0`.
-
-Otherwise it repeats the same narrow snapshot (`--interval` seconds apart, default 30) and prints how many prices changed. Real-time plans are listed in [Rate Limits by Plan](https://docs.therundown.io/rate-limits); on Free (5-minute delay, 1 request per second) the snapshot mode is the one to use.
+If the header is missing or higher, as on Free, Starter, and Pro, the script loads the same small list again (`--interval` seconds apart, default 30) and prints how many prices changed. [Rate Limits by Plan](https://docs.therundown.io/rate-limits) lists the delay of each plan.
 
 Delta rows are scoped by sport, not date, so rows for events missing from the snapshot are ignored. A row with a non-empty `closed_at` closes the line. After that, only a row with `change_type: "reopen"` opens it again. The script skips other rows for a closed line, because a price change from just before the close can arrive after it.
 
@@ -40,7 +37,7 @@ The real run below used a key with no `X-Data-Delay-Seconds` header, so it took 
 
 ```text
 snapshot: HTTP 200, 6 events, 24 open prices, X-Data-Delay-Seconds=(not sent)
-mode: repeated narrow snapshots (delta needs known zero delay; see README)
+mode: load the list again each time (delta needs X-Data-Delay-Seconds: 0; see README)
 poll 1: snapshot, 0 prices changed, open prices=24
 ```
 

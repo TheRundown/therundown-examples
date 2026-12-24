@@ -5,10 +5,9 @@ Run: RUNDOWN_KEY=<your key> python3 poll_deltas.py [--iterations 3] [--interval 
 Follows https://docs.therundown.io/guides/efficient-polling :
   * /api/v2/markets/delta takes the INTEGER meta.delta_last_id from an events
     snapshot. (/api/v2/delta uses a different, UUID cursor; not used here.)
-  * Delta polling is only for keys with KNOWN zero data delay. This script uses
-    deltas only when you set RUNDOWN_ZERO_DELAY_ENTITLEMENT=1 AND the snapshot
-    response explicitly says X-Data-Delay-Seconds: 0. A missing header means
-    "unknown", not zero. Otherwise it repeats a narrow snapshot instead.
+  * Delta polling works only without a data delay (Ultra and above). This script
+    uses deltas only when the snapshot response says X-Data-Delay-Seconds: 0.
+    If the header is missing or higher, it loads a small list again instead.
 Standard library only.
 """
 import argparse
@@ -121,12 +120,11 @@ def main():
     cursor = positive_cursor(meta.get("delta_last_id"))
     token = meta.get("affiliate_visibility_token")
     delay = headers.get("X-Data-Delay-Seconds")
-    entitled = os.environ.get("RUNDOWN_ZERO_DELAY_ENTITLEMENT") == "1"
-    use_delta = entitled and delay == "0" and cursor is not None
+    use_delta = delay == "0" and cursor is not None
     print(f"snapshot: HTTP 200, {len(events)} events, {open_count(prices)} open prices, "
           f"X-Data-Delay-Seconds={delay if delay is not None else '(not sent)'}")
     print("mode: market delta" if use_delta else
-          "mode: repeated narrow snapshots (delta needs known zero delay; see README)")
+          "mode: load the list again each time (delta needs X-Data-Delay-Seconds: 0; see README)")
 
     interval = args.interval if args.interval is not None else (5 if use_delta else 30)
     rebootstrapped = False
@@ -142,7 +140,7 @@ def main():
                 status, headers, body = call("/markets/delta", params, key)
                 meta = body.get("meta", {})
                 if status in (401, 403, 429):
-                    sys.exit(f"stop: HTTP {status} (authorization, entitlement or rate limit)")
+                    sys.exit(f"stop: HTTP {status} (key, plan or rate limit)")
                 if status in (400, 409) or meta.get("reset_required"):
                     if rebootstrapped:
                         sys.exit("stop: cursor error again after one fresh snapshot; investigate")
