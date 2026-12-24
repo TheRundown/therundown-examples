@@ -26,7 +26,7 @@ Delta polling is for keys with **known zero data delay**. The docs say delayed p
 
 Otherwise it repeats the same narrow snapshot (`--interval` seconds apart, default 30) and prints how many prices changed. Real-time plans are listed in [Rate Limits by Plan](https://docs.therundown.io/rate-limits); on Free (5-minute delay, 1 request per second) the snapshot mode is the one to use.
 
-Delta rows are scoped by sport, not date, so rows for events missing from the snapshot are ignored. A row with a non-empty `closed_at` removes the stored price; an open row replaces it, which also covers a reopen.
+Delta rows are scoped by sport, not date, so rows for events missing from the snapshot are ignored. A row with a non-empty `closed_at` closes the line. After that, only a row with `change_type: "reopen"` opens it again. The script skips other rows for a closed line, because a price change from just before the close can arrive after it.
 
 ## Testing and sample output
 

@@ -62,7 +62,8 @@ def key_of(event_id, market_id, participant_id, participant_type, line, affiliat
 
 
 def snapshot(key):
-    """Load a narrow snapshot into {identity: price}. Returns (prices, events, meta, headers, status)."""
+    """Load a narrow snapshot into {identity: price}, with None for a closed line.
+    Returns (prices, events, meta, headers, status)."""
     today = (datetime.now(timezone.utc) - timedelta(minutes=OFFSET)).date().isoformat()
     status, headers, body = call(f"/sports/{SPORT_ID}/events/{today}", {
         "offset": OFFSET, "market_ids": MARKETS, "affiliate_ids": BOOKS, "main_line": "true"}, key)
@@ -75,15 +76,18 @@ def snapshot(key):
             for participant in market.get("participants", []):
                 for line in participant.get("lines", []):
                     for book, quote in line.get("prices", {}).items():
-                        if quote.get("closed_at"):
-                            continue
                         prices[key_of(event["event_id"], market["market_id"], participant["id"],
-                                      participant.get("type"), line.get("value"), book)] = float(quote["price"])
+                                      participant.get("type"), line.get("value"), book)] = (
+                            None if quote.get("closed_at") else float(quote["price"]))
     return prices, events, body.get("meta", {}), headers, 200
 
 
+def open_count(prices):
+    return sum(price is not None for price in prices.values())
+
+
 def apply_deltas(rows, events, prices):
-    """Upsert open rows by exact identity, drop closed ones, ignore unknown events. Returns change count."""
+    """Apply each row to the line with its exact identity, ignore unknown events. Returns change count."""
     changed = 0
     for row in rows:
         if str(row.get("event_id")) not in events or str(row.get("market_id")) not in MARKETS.split(","):
@@ -91,11 +95,13 @@ def apply_deltas(rows, events, prices):
         k = key_of(row["event_id"], row["market_id"], row["participant_id"],
                    row.get("participant_type"), row.get("line"), row["affiliate_id"])
         if row.get("closed_at"):
-            changed += prices.pop(k, None) is not None
+            new = None
+        elif k in prices and prices[k] is None and row.get("change_type") != "reopen":
+            continue  # a change from just before the close can arrive after it; only "reopen" opens the line
         else:
             new = float(row["price"])  # delta prices are decimal strings
-            changed += prices.get(k) != new
-            prices[k] = new
+        changed += k not in prices or prices[k] != new
+        prices[k] = new
     return changed
 
 
@@ -117,7 +123,7 @@ def main():
     delay = headers.get("X-Data-Delay-Seconds")
     entitled = os.environ.get("RUNDOWN_ZERO_DELAY_ENTITLEMENT") == "1"
     use_delta = entitled and delay == "0" and cursor is not None
-    print(f"snapshot: HTTP 200, {len(events)} events, {len(prices)} open prices, "
+    print(f"snapshot: HTTP 200, {len(events)} events, {open_count(prices)} open prices, "
           f"X-Data-Delay-Seconds={delay if delay is not None else '(not sent)'}")
     print("mode: market delta" if use_delta else
           "mode: repeated narrow snapshots (delta needs known zero delay; see README)")
@@ -162,14 +168,14 @@ def main():
                 if not meta.get("has_more"):
                     break
             print(f"poll {i}: {rows} rows, {changed} changed, "
-                  f"has_more={meta.get('has_more')}, open prices={len(prices)}")
+                  f"has_more={meta.get('has_more')}, open prices={open_count(prices)}")
         else:
             fresh, events, _, _, status = snapshot(key)
             if status != 200:
                 sys.exit(f"stop: HTTP {status}")
             changed = sum(1 for k, v in fresh.items() if prices.get(k) != v) + sum(1 for k in prices if k not in fresh)
             prices = fresh
-            print(f"poll {i}: snapshot, {changed} prices changed, open prices={len(prices)}")
+            print(f"poll {i}: snapshot, {changed} prices changed, open prices={open_count(prices)}")
 
 
 if __name__ == "__main__":
