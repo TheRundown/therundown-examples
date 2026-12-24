@@ -26,6 +26,8 @@ SPORT_ID = 4  # NBA
 OFFSET = 300  # minutes behind UTC: US Eastern standard time
 MARKETS = "1,41"  # full-game moneyline and its live variant; same scope in snapshot and delta
 BOOKS = "19,22,23"
+LIMIT = 5000  # changes in one response: 1,000 without it, 5,000 at most. Each change costs one data point.
+MAX_PAGES = 20  # requests in one poll. If more is waiting, the next poll continues from the cursor.
 
 
 def call(path, params, key):
@@ -125,34 +127,41 @@ def main():
     for i in range(1, args.iterations + 1):
         time.sleep(interval)
         if use_delta:
-            params = {"last_id": cursor, "sport_id": SPORT_ID, "market_ids": MARKETS,
-                      "affiliate_ids": BOOKS, "limit": 100}
-            if token:
-                params["affiliate_visibility_token"] = token
-            status, headers, body = call("/markets/delta", params, key)
-            meta = body.get("meta", {})
-            if status in (401, 403, 429):
-                sys.exit(f"stop: HTTP {status} (authorization, entitlement or rate limit)")
-            if status in (400, 409) or meta.get("reset_required"):
-                if rebootstrapped:
-                    sys.exit("stop: cursor error again after one fresh snapshot; investigate")
-                rebootstrapped = True
-                prices, events, meta, headers, status = snapshot(key)
-                cursor = positive_cursor(meta.get("delta_last_id"))
-                token = meta.get("affiliate_visibility_token")
-                if status != 200 or cursor is None or headers.get("X-Data-Delay-Seconds") != "0":
-                    sys.exit("stop: could not re-bootstrap")
-                print(f"poll {i}: cursor rejected; fresh snapshot, cursor={cursor}")
-                continue
-            if status != 200:
-                sys.exit(f"stop: HTTP {status}")
-            changed = apply_deltas(body.get("deltas", []), events, prices)
-            new_cursor = positive_cursor(meta.get("delta_last_id"))
-            if new_cursor is None:
-                sys.exit("stop: response had no valid delta_last_id")
-            cursor = new_cursor
-            token = meta.get("affiliate_visibility_token", token)
-            print(f"poll {i}: {len(body.get('deltas', []))} rows, {changed} changed, "
+            rows = changed = 0
+            for _ in range(MAX_PAGES):
+                params = {"last_id": cursor, "sport_id": SPORT_ID, "market_ids": MARKETS,
+                          "affiliate_ids": BOOKS, "limit": LIMIT}
+                if token:
+                    params["affiliate_visibility_token"] = token
+                status, headers, body = call("/markets/delta", params, key)
+                meta = body.get("meta", {})
+                if status in (401, 403, 429):
+                    sys.exit(f"stop: HTTP {status} (authorization, entitlement or rate limit)")
+                if status in (400, 409) or meta.get("reset_required"):
+                    if rebootstrapped:
+                        sys.exit("stop: cursor error again after one fresh snapshot; investigate")
+                    rebootstrapped = True
+                    prices, events, meta, headers, status = snapshot(key)
+                    cursor = positive_cursor(meta.get("delta_last_id"))
+                    token = meta.get("affiliate_visibility_token")
+                    if status != 200 or cursor is None or headers.get("X-Data-Delay-Seconds") != "0":
+                        sys.exit("stop: could not re-bootstrap")
+                    print(f"poll {i}: cursor rejected; fresh snapshot, cursor={cursor}")
+                    break
+                if status != 200:
+                    sys.exit(f"stop: HTTP {status}")
+                rows += len(body.get("deltas", []))
+                changed += apply_deltas(body.get("deltas", []), events, prices)
+                new_cursor = positive_cursor(meta.get("delta_last_id"))
+                if new_cursor is None:
+                    sys.exit("stop: response had no valid delta_last_id")
+                cursor = new_cursor
+                token = meta.get("affiliate_visibility_token", token)
+                # Go by has_more, not by the number of rows: a response can be
+                # empty while more is waiting further along the feed.
+                if not meta.get("has_more"):
+                    break
+            print(f"poll {i}: {rows} rows, {changed} changed, "
                   f"has_more={meta.get('has_more')}, open prices={len(prices)}")
         else:
             fresh, events, _, _, status = snapshot(key)

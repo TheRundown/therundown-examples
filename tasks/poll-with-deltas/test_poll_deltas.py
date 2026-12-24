@@ -5,6 +5,7 @@ Run: python3 -m unittest -v test_poll_deltas   (from this folder)
 import json
 import threading
 import unittest
+import unittest.mock
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import poll_deltas as pd
@@ -96,6 +97,33 @@ class PollDeltasTest(unittest.TestCase):
         self.assertIn("last_id=10", deltas[0])
         self.assertIn("affiliate_visibility_token=tok", deltas[0])
         self.assertIn("last_id=11", deltas[1])  # follows the cursor each response returns
+
+    def test_reads_on_while_has_more_even_after_an_empty_response(self):
+        pages = {"10": ("11", True, []), "11": ("12", True, []), "12": ("13", False, [row("-120.0000")]),
+                 "13": ("13", False, [])}
+
+        def routes(path, n):
+            if "/markets/delta" not in path:
+                return self.routes("0")(path, n)
+            cursor, more, rows = pages[path.split("last_id=")[1].split("&")[0]]
+            return 200, {}, {"meta": {"delta_last_id": cursor, "has_more": more}, "deltas": rows}
+
+        out, seen = self.run_main(routes, "0")
+        self.assertIn("poll 1: 1 rows, 1 changed, has_more=False", out)
+        self.assertEqual(len([p for p in seen if "/markets/delta" in p]), 4)  # three in poll 1, one in poll 2
+
+    def test_page_limit_keeps_the_cursor_for_the_next_poll(self):
+        def routes(path, n):
+            if "/markets/delta" not in path:
+                return self.routes("0")(path, n)
+            cursor = int(path.split("last_id=")[1].split("&")[0]) + 1
+            return 200, {}, {"meta": {"delta_last_id": str(cursor), "has_more": True}, "deltas": []}
+
+        with unittest.mock.patch.object(pd, "MAX_PAGES", 3):
+            out, seen = self.run_main(routes, "0")
+        cursors = [int(p.split("last_id=")[1].split("&")[0]) for p in seen if "/markets/delta" in p]
+        self.assertEqual(cursors, [10, 11, 12, 13, 14, 15])
+        self.assertIn("has_more=True", out)
 
     def test_no_delta_when_delay_unknown_or_not_entitled(self):
         for delay, entitled in ((None, True), ("300", True), ("0", False)):

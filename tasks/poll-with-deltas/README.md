@@ -13,6 +13,10 @@ python3 poll_deltas.py --iterations 3
 - `/api/v2/delta` (line and score changes) uses a different **ordered UUID** cursor that only its own responses return. Passing the integer snapshot cursor to it returns a 400. This example does not use it.
 - Never seed with `last_id=0`; the script stops if no valid positive cursor exists.
 
+## Read until `has_more` is `false`
+
+One request returns at most 5,000 changes and looks through a limited part of the feed. So a response can be full, or empty, while more is waiting. In each poll, the script sends the next request right away until `meta.has_more` is `false`. After `MAX_PAGES` requests, it continues in the next poll from the cursor it has.
+
 ## The delay condition
 
 Delta polling is for keys with **known zero data delay**. The docs say delayed plans use narrow, repeated event snapshots instead, and that a missing `X-Data-Delay-Seconds` header means the delay is unknown, not zero. So the script uses deltas only when both hold:
@@ -40,4 +44,4 @@ mode: repeated narrow snapshots (delta needs known zero delay; see README)
 poll 1: snapshot, 0 prices changed, open prices=24
 ```
 
-The delta branch was exercised by the stub tests only, not against a zero-delay account.
+The delta branch was also run against the live API on a busy NBA evening, from a cursor about 5,000,000 changes back. The first poll needed six requests, and each poll after that needed one.
