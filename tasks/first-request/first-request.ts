@@ -19,7 +19,9 @@ async function main() {
   if (!response.ok) process.exit(1);
 
   const body: any = await response.json();
-  for (const event of (body.events ?? []).slice(0, 3)) {
+  const events = body.events ?? [];
+  if (events.length === 0) console.log(`No NBA games on ${today}. Try another date or sport ID.`);
+  for (const event of events.slice(0, 3)) {
     const [away, home] = event.teams.map((t: any) => t.name);
     console.log(`\n${away} @ ${home}  (${event.event_date})`);
     for (const market of event.markets ?? []) {
