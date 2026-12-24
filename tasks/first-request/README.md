@@ -39,7 +39,7 @@ Phoenix @ Houston  (2026-12-06T20:30:00Z)
   Houston Rockets          book 23  -450
 ```
 
-Earlier games on the same date can print with no prices once their moneylines have closed. `X-Data-Delay-Seconds` prints `(not sent)` when the server does not include that header on the response; see [response-headers](../response-headers).
+Earlier games on the same date can print with no prices once their moneylines have closed. On a day without NBA games, the program says so, and `X-Datapoints` is missing because the request used no data points. `X-Data-Delay-Seconds` prints `(not sent)` when the server does not include that header on the response; see [response-headers](../response-headers).
 
 ## No key: the public delayed route
 

@@ -63,6 +63,9 @@ func main() {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
+	if len(b.Events) == 0 {
+		fmt.Printf("No NBA games on %s. Try another date or sport ID.\n", today)
+	}
 	for i, e := range b.Events {
 		if i == 3 || len(e.Teams) < 2 {
 			break

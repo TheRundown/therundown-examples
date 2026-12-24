@@ -26,7 +26,10 @@ with urllib.request.urlopen(request, timeout=15) as response:
     print(f"HTTP {response.status}  X-Datapoints: {response.headers.get('X-Datapoints')}"
           f"  X-Data-Delay-Seconds: {response.headers.get('X-Data-Delay-Seconds', '(not sent)')}")
 
-for event in body.get("events", [])[:3]:
+events = body.get("events", [])
+if not events:
+    print(f"No NBA games on {today}. Try another date or sport ID.")
+for event in events[:3]:
     away, home = (team["name"] for team in event["teams"][:2])
     print(f"\n{away} @ {home}  ({event['event_date']})")
     for market in event.get("markets", []):

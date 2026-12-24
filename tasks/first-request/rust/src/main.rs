@@ -23,9 +23,9 @@ fn today() -> String {
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let key = std::env::var("RUNDOWN_KEY")
         .map_err(|_| "Set RUNDOWN_KEY; see https://docs.therundown.io/quickstart")?;
+    let today = today();
     let url = format!(
-        "https://therundown.io/api/v2/sports/4/events/{}?offset={OFFSET}&affiliate_ids=19,22,23&market_ids=1&main_line=true&hide_closed=true",
-        today()
+        "https://therundown.io/api/v2/sports/4/events/{today}?offset={OFFSET}&affiliate_ids=19,22,23&market_ids=1&main_line=true&hide_closed=true"
     );
     let client = reqwest::blocking::Client::builder().timeout(Duration::from_secs(15)).build()?;
     let resp = client.get(url).header("X-TheRundown-Key", key).send()?;
@@ -37,6 +37,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         std::process::exit(1);
     }
     let body: Value = resp.json()?;
+    if body["events"].as_array().map_or(true, |events| events.is_empty()) {
+        println!("No NBA games on {today}. Try another date or sport ID.");
+    }
     for event in body["events"].as_array().into_iter().flatten().take(3) {
         println!("\n{} @ {}  ({})", event["teams"][0]["name"].as_str().unwrap_or("?"),
             event["teams"][1]["name"].as_str().unwrap_or("?"), event["event_date"].as_str().unwrap_or("?"));
