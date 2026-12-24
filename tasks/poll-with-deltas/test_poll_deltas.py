@@ -58,9 +58,21 @@ class PollDeltasTest(unittest.TestCase):
         other = dict(row("-130"), event_id="zzz")
         self.assertEqual(pd.apply_deltas([other], {"e1"}, prices), 0)
         self.assertEqual(pd.apply_deltas([row("-120", "2026-12-06T00:00:00Z")], {"e1"}, prices), 1)
-        self.assertEqual(prices, {})
-        self.assertEqual(pd.apply_deltas([row("-105")], {"e1"}, prices), 1)  # reopen
+        self.assertEqual(prices, {k: None})
+        self.assertEqual(pd.apply_deltas([row("-105")], {"e1"}, prices), 0)  # from before the close: still closed
+        self.assertEqual(pd.open_count(prices), 0)
+        self.assertEqual(pd.apply_deltas([dict(row("-105"), change_type="reopen")], {"e1"}, prices), 1)
         self.assertEqual(prices[k], -105.0)
+
+    def test_line_closed_in_the_snapshot_stays_closed_until_reopen(self):
+        event = json.loads(json.dumps(EVENT))
+        event["markets"][0]["participants"][0]["lines"][0]["prices"]["19"]["closed_at"] = "2026-12-06T00:00:00Z"
+        with unittest.mock.patch.object(pd, "call", return_value=(200, {}, {"events": [event], "meta": {}})):
+            prices, events, *_ = pd.snapshot("k")
+        self.assertEqual(pd.open_count(prices), 0)
+        self.assertEqual(pd.apply_deltas([row("-105")], events, prices), 0)
+        self.assertEqual(pd.apply_deltas([dict(row("-105"), change_type="reopen")], events, prices), 1)
+        self.assertEqual(pd.open_count(prices), 1)
 
     def run_main(self, routes, delay, entitled=True):
         import os, sys
